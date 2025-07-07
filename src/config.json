@@ -1,0 +1,6 @@
+{
+	"port": 12003,
+	"corsWhiteList": [
+	"http://localhost:10000"
+	]
+}
