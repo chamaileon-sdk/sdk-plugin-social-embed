@@ -1,5 +1,5 @@
 import { app, startServer, corsOptions } from "./utils/server.js";
-import { getYtThumbnail } from "./utils/ytThumbnail.js";
+import { getYtThumbnail } from "./utils/getImage.js";
 import fs from "fs";
 import cors from "cors";
 import nconf from "nconf";
