@@ -29,6 +29,8 @@
   },
   "devDependencies": {
     "@edmdesigner/eslint-config-edmdesigner": "^3.0.0",
+    "@playwright/test": "^1.53.2",
+    "@types/node": "^24.0.12",
     "husky": "^8.0.0"
   },
   "author": "",

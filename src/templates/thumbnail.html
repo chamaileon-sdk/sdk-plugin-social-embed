@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Thumbnail</title>
+</head>
+
+<body style="margin: 0px; padding:0">
+	<div id="thumbnail-container">No content</div>
+	<script>
+		const generate = async () => {
+			while (typeof window.jsonPreviewCore === "undefined" || typeof window.documentJson === "undefined") {
+				console.log(window.jsonPreviewCore);
+				console.log(window.documentJson);
+				await new Promise((resolve) => { setTimeout(() => resolve(), 5000) })
+			}
+
+			const container = document.getElementById("thumbnail-container");
+			await new Promise((resolve) => { setTimeout(() => resolve()), 5000 })
+			container.style.width = "##WIDTH##px";
+			container.style.height = "##HEIGHT##px";
+			container.style.transformOrigin = "top";
+			container.innerHTML = "";
+			window.jsonPreviewCore.generateHTML({
+				DOMDocument: window.document,
+				parentElement: container,
+				mailJSON: JSON.parse(window.documentJson),
+				afterBuild: () => {
+					window.isThumbnailLoaded = true;
+				},
+			})
+
+			const elemRoot = document.getElementsByClassName("elem-root")[0];
+			elemRoot.style.width = "##VIEWPORTW##px";
+			elemRoot.style.transform = "scale(##RATIO##)";
+			elemRoot.style.transformOrigin = "top left";
+		}
+
+		window.isThumbnailLoaded = false;
+		generate()
+	</script>
+</body>
+
+</html>
