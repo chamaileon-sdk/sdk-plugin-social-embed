@@ -22,14 +22,13 @@ const corsOptions = {
 	credentials: true,
 };
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 app.disable("x-powered-by");
-
 app.use(bodyParser.urlencoded({
 	extended: true,
 	limit: "10mb",
-	parameterLimit: 10000,
+	parameterLimit: 20000,
 }));
 
 app.use(bodyParser.json({

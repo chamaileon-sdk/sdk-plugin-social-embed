@@ -2,9 +2,5 @@
 	"port": 12003,
 	"corsWhiteList": [
 		"http://localhost:10000"
-	],
-	"socialFetchBaseUrls": {
-		"youtube": "https://i.ytimg.com/vi",
-		"instagram": "https://www.instagram.com/p"
-	}
+	]
 }

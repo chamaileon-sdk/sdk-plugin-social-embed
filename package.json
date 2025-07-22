@@ -20,6 +20,7 @@
     "test": "npm run lint"
   },
   "dependencies": {
+    "@edmdesigner/json-preview-core": "^4.2.0",
     "@godaddy/terminus": "^4.12.1",
     "body-parser": "^2.2.0",
     "cookie-parser": "^1.4.7",
