@@ -12,6 +12,7 @@ let firefoxContext;
 const facebookHTML = fs.readFileSync("./templates/facebook.html", "utf-8");
 const instagramHTML = fs.readFileSync("./templates/instagram.html", "utf-8");
 const twitterHTML = fs.readFileSync("./templates/twitter.html", "utf-8");
+const thumbnailHTML = fs.readFileSync("./templates/thumbnail.html", "utf-8");
 
 const facebookPlaceholder = fs.readFileSync("./placeholders/facebook.png");
 const instagramPlaceholder = fs.readFileSync("./placeholders/instagram.png");
@@ -54,6 +55,69 @@ const initChromium = async () => {
 		});
 	}
 };
+
+app.get("/thumbnail/", cors(corsOptions), async (req, res) => {
+	console.log("Generating thumbnail...");
+	const viewportWidth = 700;
+	const width = 270;
+	const height = 310;
+	const ratio = Math.round(1000 * width / viewportWidth) / 1000;
+	try {
+		let page;
+		try {
+			await initChromium();
+
+			const json = fs.readFileSync("./test.json", "utf-8");
+
+			const html = thumbnailHTML
+				.replace("##RATIO##", ratio)
+				.replace("##WIDTH##", width)
+				.replace("##HEIGHT##", height)
+				.replace("##VIEWPORTW##", viewportWidth);
+
+			page = await chromeContext.newPage();
+			const watchDog = page.waitForFunction(() => {
+				// eslint-disable-next-line no-undef
+				return window.isThumbnailLoaded === true;
+			});
+
+			await page.addInitScript((documentJson) => {
+				// eslint-disable-next-line no-undef
+				window.documentJson = documentJson;
+			}, json);
+
+			await page.addInitScript({ path: "../node_modules/@edmdesigner/json-preview-core/dist/jsonPreviewCore.js" });
+
+			await page.goto("about:blank"); // this is needed to trigger the init scripts
+			await page.setContent(html, { waitUntil: "domcontentloaded", timeout: 50000 });
+
+			await watchDog;
+
+			const buffer = await page.locator("id=thumbnail-container").screenshot({ x: 0, y: 0, width, height });
+
+			await page.close();
+
+			res.writeHead(200, {
+				"Content-Type": "image/png",
+				"Content-Length": buffer.length,
+				"Cache-Control": "max-age=5184000, immutable, stale-if-error=86400, stale-while-revalidate=86400",
+			});
+
+			res.end(buffer);
+		} catch (e) {
+			if (typeof page?.close === "function") {
+				await page.close();
+			}
+			throw e;
+		}
+	} catch (err) {
+		console.error("Error generating thumbnail:", err);
+		res.writeHead(500, {
+			"Content-Type": "text/plain",
+		});
+		res.end("Error generating thumbnail");
+	}
+});
 
 app.get("/twitter/", cors(corsOptions), async (req, res) => {
 	const { url, theme } = req.query;
