@@ -133,7 +133,7 @@ app.get("/twitter/", cors(corsOptions), async (req, res) => {
 	const width = 550;
 	const height = 1000;
 	try {
-		const response = await fetch(`https://publish.twitter.com/oembed?url=${url}&maxwidth=${width}`);
+		const response = await fetch(`https://publish.twitter.com/oembed?url=${url}`);
 		const { html: oEmbedHTML } = await response.json();
 
 		if (!oEmbedHTML) {
