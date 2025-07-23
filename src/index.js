@@ -1,4 +1,4 @@
-import { app, startServer, corsOptions } from "./utils/server.js";
+import { app, startServer, corsOptions } from "./server.js";
 import fs from "fs";
 import cors from "cors";
 import playwright from "playwright";
