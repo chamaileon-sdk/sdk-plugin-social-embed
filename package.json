@@ -13,7 +13,7 @@
   },
   "main": "src/index.js",
   "scripts": {
-    "dev": "cd src && node --watch index.js",
+    "dev": "cd src && node --watch server.js",
     "lint": "npx eslint . --ext .js,.mjs,.cjs,.json,.vue  --resolve-plugins-relative-to ./node_modules/@edmdesigner/eslint-config-edmdesigner",
     "lint-fix": "npm run lint -- --fix",
     "prepare": "husky install",
