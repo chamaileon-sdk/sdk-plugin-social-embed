@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+	<title>Social Embed Image Example</title>
+	<style>
+		#container {
+			width: 225px;
+			font-size: 1rem;
+		}
+		#title{
+			font-size: 1rem;
+			margin: 2px;
+		}
+		#urlInput {
+			width: 100%;
+			font-size: 0.85rem;
+			margin: 2px;
+			padding: 4px;
+			overflow-y: scroll;
+		}
+		#changeSrc {
+			font-size: 0.8rem;
+			margin: 2px;
+		}
+		#isValid {
+			font-size: 0.75rem;
+			margin: 2px;
+			color: red;
+			display: none;
+		}
+	</style>
+</head>
+
+<body>
+	<div id="container">
+		<h6 id="title">
+			Enter a social media post URL (Instagram, Twitter, Facebook):
+		</h6>
+	<input id="urlInput" type="text" />
+	<button id="changeSrc" onclick="insert()" type="button">Insert</button>
+	<p id="isValid">Social URL is not valid</p>
+	</div>
+	<pre id="data"></pre>
+
+	<script src="./pluginInterface.js" type="module"></script>
+	<script>
+		let interfaceHooks = {};
+		let interfaceData = { style: {}, attrs: {}};
+		let postId = "";
+		let platform = "";
+		let isValid = false;
+		let theme = "light"; // or "dark"
+
+		const initInterface = async () => {
+			const {
+				data = {},
+				settings = {},
+				hooks,
+				terminate,
+			} = await window.pluginInterface.providePlugin({ hooks: ["updateElement"], methods: [], validator: () => {}})
+			interfaceHooks = hooks;
+			interfaceData.attrs = data?.elementJson?.attrs || {};
+		}
+
+		document.addEventListener("DOMContentLoaded", (event) => {
+			initInterface();
+		});
+
+		const socialMediaPatterns = {
+			facebook: /^(?:https?:\/\/)?(?:www\.)?(?:facebook|fb)\.com\/(?:photo\/\?fbid=(\d+))/i,
+			twitter: /^(?:https?:\/\/)?(?:www\.)?twitter\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
+			x: /^(?:https?:\/\/)?(?:www\.)?x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
+			instagram: /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9_.-]+)(?:\/p\/([A-Za-z0-9_-]+))?/i,
+		};
+		function validateUrl (url) {
+			if (!url) return false;
+			const invalidEl = document.getElementById("isValid");
+			for (const [brand, pattern] of Object.entries(socialMediaPatterns)) {
+				if (!url.includes(brand) || !pattern.test(url)){
+					isValid = false;
+					continue;
+				}
+
+				isValid = true;
+
+				if (brand === "facebook") postId = (url.match(/fbid=(\d+)/) || [])[1], platform = "facebook";
+				if (brand === "instagram") postId = (url.match(/\/p\/([a-zA-Z0-9_-]+)/) || [])[1], platform = "instagram";
+				if (brand === "twitter" || brand === "x") postId = (url.match(/status\/(\d+)/) || [])[1], platform = brand;
+
+				break;
+			}
+			invalidEl.style.display = isValid ? "none" : "block";
+			return isValid;
+		};
+
+		const insert = async () => {
+			const url = document.getElementById("urlInput").value;
+			if (!url || !validateUrl(url)) return;
+			const {attrs} = await interfaceHooks?.updateElement({ 
+				attrs: { src: `http://localhost:12003/social-media-embed/${platform}/${postId}?theme=${theme}` }
+			})
+			interfaceData.attrs = attrs;
+		}
+	</script>
+</body>
+</html>
