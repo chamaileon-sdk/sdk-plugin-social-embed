@@ -3,128 +3,146 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<link href='https://fonts.googleapis.com/css?family=Roboto:400,500' rel='stylesheet'>
+	<link href='https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.min.css' rel='stylesheet'>
 	<meta name="viewport" content="width=device-width,initial-scale=1.0" />
 	<title>Social Embed Image Example</title>
-	<style>
-		#container {
-			width: 250px;
-			display: flex;
-			flex-direction: column;
-			align-items: start;
-		}
-		#title{
-			font-family: sans-serif;
-			font-weight: 500;
-			margin: 2px 2px 8px 2px;
-			font-size: 1rem;
-		}
-		#urlInput {
-			font-size: 0.85rem;
-			margin: 2px 2px 8px 2px;
-			padding: 4px;
-			width: 90%;
-			overflow-y: scroll;
-			background: transparent;
-			border: 2px solid gray;
-			border-radius: 6px;
-			font-family: sans-serif;
-			outline: none;
-		}
-		#changeSrcBtn {
-			background: transparent;
-			color: rgb(0, 192, 231);
-			border: 2px solid rgb(0, 192, 231);
-			padding: 8px 16px;
-			border-radius: 6px;
-			font-family: sans-serif;
-			cursor: pointer;
-			transition: background 0.2s, color 0.2s;
-			font-size: 0.8rem;
-			margin: 2px;
-		}
-		#changeSrcBtn:hover {
-			background: rgb(0, 192, 231);
-			color: white;
-		}
-		#isValid {
-			font-size: 0.75rem;
-			margin: 2px;
-			color: red;
-			display: none;
-		}
-	</style>
 </head>
 
 <body>
-	<div id="container">
-		<h6 id="title">
-			Enter a social media post URL (Instagram, Twitter, Facebook):
-		</h6>
-	<input id="urlInput" type="text" />
-	<button id="changeSrcBtn" onclick="insert()" type="button">Insert</button>
-	<p id="isValid">Social URL is not valid</p>
-	</div>
-	<pre id="data"></pre>
+	  <div id='app'>
+			<v-app>
+				<v-main>
+					<v-container>
+					<div>
+						<div align="left">
+							<span class="font-weight-medium text-caption">Enter a social media post URL (Instagram, Twitter, Facebook): </span>
+						</div>
+						<v-text-field
+							class="pt-0 mt-0"
+							outlined
+							dense
+							:value="socialMediaSrc"
+							type="text"
+							@input="updateSrc($event)"
+							:error-messages="isValid ? '' : 'Social URL is not valid'"
+						/>
+						</div>
+						<div class="d-flex justify-center">
+						<v-btn
+							@click='insert'
+							class='white--text'
+							:disabled="!isValid || !socialMediaSrc"
+							:color='primaryColor'
+						>
+							Insert
+						</v-btn>
+					</div>
+					<div class="mt-5 d-flex justify-center">
+						<img
+							style="max-width: 500px; height: auto;"
+							:src="imgSourceUrl"
+						>
+					</div>
+					</v-container>
+				</v-main>
+			</v-app>
+			</div>
 
-	<script src="./pluginInterface.js" type="module"></script>
-	<script>
-		let interfaceHooks = {};
-		let interfaceData = { style: {}, attrs: {}};
-		let postId = "";
-		let platform = "";
-		let isValid = false;
-		let theme = "light"; // or "dark"
-
-		const initInterface = async () => {
-			const {
-				data = {},
-				settings = {},
-				hooks,
-				terminate,
-			} = await window.pluginInterface.providePlugin({ hooks: ["updateElement"], methods: [], validator: () => {}})
-			interfaceHooks = hooks;
-			interfaceData.attrs = data?.elementJson?.attrs || {};
-		}
-
-		document.addEventListener("DOMContentLoaded", (event) => {
-			initInterface();
-		});
-
-		const socialMediaPatterns = {
-			facebook: /^(?:https?:\/\/)?(?:www\.)?(?:facebook|fb)\.com\/(?:photo\/\?fbid=(\d+))/i,
-			twitter: /^(?:https?:\/\/)?(?:www\.)?twitter\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
-			x: /^(?:https?:\/\/)?(?:www\.)?x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
-			instagram: /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9_.-]+)(?:\/p\/([A-Za-z0-9_-]+))?/i,
-		};
-		function validateUrl (url) {
+	<script src='https://cdn.jsdelivr.net/npm/vue@2.x/dist/vue.js'></script>
+  <script src='https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.js'></script>
+  <script>
+	new Vue({
+		el: '#app',
+		vuetify: new Vuetify(),
+		data() {
+			return {
+				primaryColor: '#00C0E7',
+				sourceUrl: "",
+				postId: "",
+				platform: "",
+				imageWidth: 500,
+				theme: "light",
+				brandPage: "none",
+				isValid: true,
+				theme: "light", // or "dark"
+				socialMediaSrc: "",
+				socialMediaPatterns: {
+					facebook: /^(?:https?:\/\/)?(?:www\.)?(?:facebook|fb)\.com\/(?:photo\/\?fbid=(\d+))/i,
+					twitter: /^(?:https?:\/\/)?(?:www\.)?twitter\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
+					x: /^(?:https?:\/\/)?(?:www\.)?x\.com\/([A-Za-z0-9_]+)\/status\/(\d+)(?:[/?].*)?$/i,
+					instagram: /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9_.-]+)(?:\/p\/([A-Za-z0-9_-]+))?/i,
+				},
+				urlPattern: /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/,
+			}
+		},
+		computed: {
+			imgSourceUrl() {
+				if (this.sourceUrl) return this.sourceUrl;
+				return "https://cdn.vuetifyjs.com/images/parallax/material.jpg";
+			}
+		},
+		methods: {
+			updateSrc(event) {
+				if(!event) {
+					this.isValid = true;
+					this.socialMediaSrc = "";
+					return;
+				}
+				this.socialMediaSrc = event;
+				this.validateUrl(this.socialMediaSrc);
+			},
+			validateUrl(url) {
 			if (!url) return false;
-			const invalidEl = document.getElementById("isValid");
-			for (const [brand, pattern] of Object.entries(socialMediaPatterns)) {
-				if (!url.includes(brand) || !pattern.test(url)){
+				for (const [brand, pattern] of Object.entries(this.socialMediaPatterns)) {
+					if (!url.includes(brand) || !pattern.test(url)) {
 					isValid = false;
 					continue;
+					}
+					isValid = true;
+					this.brandPage = "none";
+					if (brand === "facebook") {
+						this.platform = "facebook";
+						if (url.includes("/videos/")) {
+							this.brandPage = (url.match(/facebook\.com\/([^\/]+)\/videos\/\d+/i) || [])[1];
+							this.postId = (url.match(/videos\/(\d+)/i) || [])[1];
+						} else if (url.includes("/reel/")) {
+							this.brandPage = "reel";
+							this.postId = (url.match(/reel\/(\d+)/i) || [])[1];
+						} else {
+							this.postId = (url.match(/fbid=(\d+)/) || [])[1];
+						}
+					}
+					if (brand === "instagram") {
+						this.postId = (url.match(/\/(?:p|reel)\/([a-zA-Z0-9_-]+)/) || [])[1];
+						this.platform = "instagram";
+					}
+					if (brand === "twitter" || brand === "x") {
+						this.postId = (url.match(/status\/(\d+)/) || [])[1];
+						this.platform = brand;
+					}
+					break;
 				}
-
-				isValid = true;
-
-				if (brand === "facebook") postId = (url.match(/fbid=(\d+)/) || [])[1], platform = "facebook";
-				if (brand === "instagram") postId = (url.match(/\/p\/([a-zA-Z0-9_-]+)/) || [])[1], platform = "instagram";
-				if (brand === "twitter" || brand === "x") postId = (url.match(/status\/(\d+)/) || [])[1], platform = brand;
-
-				break;
+				return isValid;
+			},
+			async insert(){
+				if (!this.socialMediaSrc) return;
+				const url = this.socialMediaSrc;
+				this.validateUrl(url);
+				if (!this.isValid || !this.platform || !this.postId) return;
+				this.sourceUrl = `${window.location.origin}/social-media-embed/${this.platform}/${this.postId}/${this.imageWidth}/${this.theme}${this.brandPage ? `/${this.brandPage}` : ""}.png`;
+				this.reset();
+			},
+			reset(){
+				this.isValid = true;
+				this.platform = "";
+				this.postId = "";
+				this.brandPage = "none";
+				this.imageWidth = 500;
+				this.theme = "light";
 			}
-			invalidEl.style.display = isValid ? "none" : "block";
-			return isValid;
-		};
-
-		const insert = async () => {
-			const url = document.getElementById("urlInput").value;
-			if (!url || !validateUrl(url)) return;
-			const {attrs} = await interfaceHooks?.updateElement({ 
-				attrs: { src: `http://localhost:12003/social-media-embed/${platform}/${postId}?theme=${theme}` }
-			})
-			interfaceData.attrs = attrs;
 		}
-	</script>
+	})
+  </script>
 </body>
 </html>

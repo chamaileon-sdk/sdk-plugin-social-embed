@@ -2,10 +2,9 @@ import express from "express";
 import nconf from "nconf";
 import cors from "cors";
 import fs from "fs";
-import path from "path";
 import { createTerminus } from "@godaddy/terminus";
-import { Readable } from "stream";
 import { thumbnail, twitter, facebook, instagram } from "./core.js";
+import sharp from "sharp";
 const socialHtml = fs.readFileSync("./assets/socialMediaEmbed.html", "utf-8");
 
 nconf.argv().file({ file: "config.json" || "./config.json" });
@@ -26,19 +25,16 @@ app.use(cors({
 	methods: [ "GET" ],
 }));
 
-app.use("/assets", express.static(path.join(process.cwd(), "assets")));
-
 if (!configFile.port) {
 	console.error("ExpressServer: Can't start a server without a defined port");
 	process.exit(1);
 }
-
 app.get("/", (req, res) => {
 	res.setHeader("Content-Type", "text/html");
 	res.status(200).send(socialHtml);
 });
 
-app.get("/thumbnail", async (req, res) => {
+app.get("/thumbnail.png", async (req, res) => {
 	try {
 		const buffer = await thumbnail();
 		res.set({
@@ -46,35 +42,33 @@ app.get("/thumbnail", async (req, res) => {
 			"Content-Length": buffer.length,
 			"Cache-Control": "max-age=5184000, immutable, stale-if-error=86400, stale-while-revalidate=86400",
 		});
-		Readable.from(buffer).pipe(res);
+		sharp(buffer).pipe(res);
 	} catch (error) {
 		console.error("Error in /thumbnail:", error);
 		res.status(500).send("something went wrong");
 	}
 });
-
-app.get("/social-media-embed/:platform/:id", async (req, res) => {
-	const { theme } = req.query;
-	const { platform, id } = req.params;
-
+app.get("/social-media-embed/:platform/:postId/:imageWidth/:theme/:brandPage.png", async (req, res) => {
+	const { platform, postId, imageWidth, theme, brandPage } = req.params;
 	try {
-		if (!platform || !id) {
+		if (!platform || !postId) {
 			return res.status(400).send("Invalid URL");
 		}
 
 		let buffer;
+		let ratio;
 		switch (platform) {
 			case "facebook":
-				buffer = await facebook(id);
+				({ buffer, ratio } = await facebook(postId, brandPage));
 				break;
 			case "twitter":
-				buffer = await twitter(id, theme);
+				({ buffer, ratio } = await twitter(postId, theme));
 				break;
 			case "instagram":
-				buffer = await instagram(id);
+				({ buffer, ratio } = await instagram(postId));
 				break;
 			case "x":
-				buffer = await twitter(id, theme);
+				({ buffer, ratio } = await twitter(postId, theme));
 				break;
 			default:
 				return res.status(400).send("Unsupported social media platform");
@@ -83,14 +77,12 @@ app.get("/social-media-embed/:platform/:id", async (req, res) => {
 		if (!buffer || !Buffer.isBuffer(buffer)) {
 			return res.status(500).json({ error: "Failed to generate image" });
 		}
-
 		res.set({
 			"Content-Type": "image/png",
-			"Content-Length": buffer.length,
-			"Cache-Control": "max-age=5184000, immutable, stale-if-error=86400, stale-while-revalidate=86400",
+			"Cache-Control": "no-cache, no-store, must-revalidate",
+			Expires: "0",
 		});
-
-		Readable.from(buffer).pipe(res);
+		sharp(buffer).resize({ width: Number(imageWidth), height: Math.round(Number(imageWidth) / ratio), fit: "inside" }).pipe(res);
 	} catch (error) {
 		console.error("Error in /social-media-embed:", error);
 		res.status(500).send("something went wrong");

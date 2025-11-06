@@ -16,17 +16,19 @@ const facebookPlaceholder = fs.readFileSync("./placeholders/facebook.png");
 const instagramPlaceholder = fs.readFileSync("./placeholders/instagram.png");
 const twitterPlaceholder = fs.readFileSync("./placeholders/twitter.png");
 
+const defaultWidth = 500;
+
 const initFirefox = async () => {
 	if (firefoxBrowser === null) {
 		firefoxBrowser = await playwright.firefox.launch({
-			headless: false,
+			headless: true,
 			logger: {
 				isEnabled: name => name === "browser",
 				log: (name, severity, message) => console.log(`${name} ${message}`),
 			},
 		});
 
-		firefoxContext = await firefoxBrowser.newContext();
+		firefoxContext = await firefoxBrowser.newContext({ viewport: { width: 600, height: 1000 } });
 
 		firefoxContext.on("close", () => {
 			firefoxBrowser = null;
@@ -38,14 +40,14 @@ const initFirefox = async () => {
 const initChromium = async () => {
 	if (chromeBrowser === null) {
 		chromeBrowser = await playwright.chromium.launch({
-			headless: false,
+			headless: true,
 			logger: {
 				isEnabled: name => name === "browser",
 				log: (name, severity, message) => console.log(`${name} ${message}`),
 			},
 		});
 
-		chromeContext = await chromeBrowser.newContext();
+		chromeContext = await chromeBrowser.newContext({ viewport: { width: 700, height: 1000 } });
 
 		chromeContext.on("close", () => {
 			chromeBrowser = null;
@@ -104,8 +106,6 @@ export const thumbnail = async () => {
 };
 
 export const twitter = async (tweetId, theme) => {
-	const width = 550;
-	const height = 1000;
 	const response = await fetch(`https://publish.twitter.com/oembed?url=https://x.com/i/status/${tweetId}&theme=${theme || "light"}`);
 
 	const { html: oEmbedHTML } = await response.json();
@@ -114,20 +114,19 @@ export const twitter = async (tweetId, theme) => {
 	let page;
 	try {
 		await initFirefox();
-
 		const html = twitterHTML
 			.replaceAll("##HTML##", oEmbedHTML)
-			.replaceAll("##WIDTH##", width)
+			.replaceAll("##WIDTH##", defaultWidth)
 			.replaceAll("##theme##", theme || "light");
 
 		page = await firefoxContext.newPage();
 
 		await page.setContent(html, { waitUntil: "networkidle", timeout: 50000 });
-
-		const buffer = await page.locator("id=twitter-container").screenshot({ x: 0, y: 0, width, height });
+		const box = await page.locator("#twitter-container").boundingBox();
+		const buffer = await page.screenshot({ clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 
 		await page.close();
-		return buffer;
+		return { buffer, ratio: box.width / box.height };
 	} catch (e) {
 		console.error("Error in Twitter:", e);
 		if (typeof page?.close === "function") {
@@ -136,26 +135,27 @@ export const twitter = async (tweetId, theme) => {
 	}
 };
 
-export const facebook = async (postId) => {
-	const fbUrl = `https://www.facebook.com/photo/?fbid=${postId}`;
-	const width = 500;
-	const height = 600;
+export const facebook = async (postId, fbPage = "") => {
+	const fbUrl = () => {
+		if (fbPage === "reel") return `https://www.facebook.com/reel/${postId}`;
+		if (fbPage !== "none" && fbPage) return `https://www.facebook.com/${fbPage}/posts/${postId}`;
+		return `https://www.facebook.com/facebook/posts/${postId}`;
+	};
 	let page;
 	try {
 		await initChromium();
 
 		const html = facebookHTML
-			.replaceAll("##URL##", fbUrl)
-			.replaceAll("##WIDTH##", width);
+			.replaceAll("##URL##", fbUrl())
+			.replaceAll("##WIDTH##", defaultWidth);
 
 		page = await chromeContext.newPage();
-
 		await page.setContent(html, { waitUntil: "networkidle", timeout: 50000 });
-
-		const buffer = await page.locator("id=facebook-container").screenshot({ x: 0, y: 0, width, height });
+		const box = await page.locator("#facebook-container").boundingBox();
+		const buffer = await page.screenshot({ clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 
 		await page.close();
-		return buffer;
+		return { buffer, ratio: box.width / box.height };
 	} catch (e) {
 		console.error("Error in Facebook:", e);
 		if (typeof page?.close === "function") {
@@ -167,27 +167,22 @@ export const facebook = async (postId) => {
 
 export const instagram = async (postId) => {
 	const instaUrl = `https://www.instagram.com/p/${postId}/`;
-
 	let page;
-
-	const width = 500;
-	const height = 700;
-
 	try {
 		await initFirefox();
 
 		const html = instagramHTML
 			.replaceAll("##URL##", instaUrl)
-			.replaceAll("##WIDTH##", width);
+			.replaceAll("##WIDTH##", defaultWidth);
 
 		page = await firefoxContext.newPage();
 
 		await page.setContent(html, { waitUntil: "networkidle", timeout: 50000 });
-
-		const buffer = await page.locator("id=instagram-container").screenshot({ x: 0, y: 0, width, height });
+		const box = await page.locator("#instagram-container").boundingBox();
+		const buffer = await page.screenshot({ clip: { x: box.x, y: box.y, width: box.width, height: box.height } });
 
 		await page.close();
-		return buffer;
+		return { buffer, ratio: box.width / box.height };
 	} catch (e) {
 		console.error("Error in Instagram:", e);
 		if (typeof page?.close === "function") {

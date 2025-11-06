@@ -22,12 +22,11 @@
   "dependencies": {
     "@edmdesigner/json-preview-core": "^4.2.0",
     "@godaddy/terminus": "^4.12.1",
-    "body-parser": "^2.2.0",
-    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "nconf": "^0.13.0",
-    "playwright": "^1.54.1"
+    "playwright": "^1.54.1",
+    "sharp": "^0.34.4"
   },
   "devDependencies": {
     "@edmdesigner/eslint-config-edmdesigner": "^3.0.0",
