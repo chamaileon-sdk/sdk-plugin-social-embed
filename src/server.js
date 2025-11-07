@@ -29,7 +29,7 @@ if (!configFile.port) {
 	console.error("ExpressServer: Can't start a server without a defined port");
 	process.exit(1);
 }
-app.get("/", (req, res) => {
+app.get("/example", (req, res) => {
 	res.setHeader("Content-Type", "text/html");
 	res.status(200).send(socialHtml);
 });
