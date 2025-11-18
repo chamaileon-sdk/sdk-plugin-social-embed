@@ -14,13 +14,12 @@
   "main": "src/index.js",
   "scripts": {
     "dev": "cd src && node --watch server.js",
-    "lint": "npx eslint . --ext .js,.mjs,.cjs,.json,.vue  --resolve-plugins-relative-to ./node_modules/@edmdesigner/eslint-config-edmdesigner",
+    "lint": "npx eslint . --ext .js,.mjs,.cjs,.json,.vue  --resolve-plugins-relative-to ./node_modules/@chamaileon-sdk/eslint-config",
     "lint-fix": "npm run lint -- --fix",
     "prepare": "husky install",
     "test": "npm run lint"
   },
   "dependencies": {
-    "@edmdesigner/json-preview-core": "^4.2.0",
     "@godaddy/terminus": "^4.12.1",
     "cors": "^2.8.5",
     "express": "^5.1.0",
@@ -29,7 +28,7 @@
     "sharp": "^0.34.4"
   },
   "devDependencies": {
-    "@edmdesigner/eslint-config-edmdesigner": "^3.0.0",
+    "@chamaileon-sdk/eslint-config": "^3.0.0",
     "@types/node": "^24.0.12",
     "husky": "^8.0.0"
   },
