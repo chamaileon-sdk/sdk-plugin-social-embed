@@ -1,0 +1,36 @@
+{
+  "name": "sdk-plugin-social-embed",
+  "version": "0.1.0",
+  "description": "",
+  "type": "module",
+  "homepage": "https://github.com/chamaileon-sdk/sdk-plugin-social-embed/blob/master/README.md",
+  "bugs": {
+    "url": "https://github.com/chamaileon-sdk/sdk-plugin-social-embed/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chamaileon-sdk/sdk-plugin-social-embed.git"
+  },
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "cd src && node --watch server.js",
+    "lint": "npx eslint . --ext .js,.mjs,.cjs,.json,.vue  --resolve-plugins-relative-to ./node_modules/@chamaileon-sdk/eslint-config",
+    "lint-fix": "npm run lint -- --fix",
+    "prepare": "husky install",
+    "test": "npm run lint"
+  },
+  "dependencies": {
+    "@godaddy/terminus": "^4.12.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "nconf": "^0.13.0",
+    "playwright": "^1.54.1",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "@chamaileon-sdk/eslint-config": "^3.0.0",
+    "husky": "^8.0.0"
+  },
+  "author": "",
+  "license": "ISC"
+}
